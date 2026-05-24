@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel OS — Sistema de Gestión Hotelera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #0a0b0f;
+  --bg2: #111318;
+  --bg3: #181b22;
+  --bg4: #1e2230;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --text2: #8b90a0;
+  --text3: #555a6e;
+  --primary: #6366f1;
+  --primary-light: #818cf8;
+  --primary-glow: rgba(99,102,241,0.15);
+  --green: #10b981;
+  --green-bg: rgba(16,185,129,0.12);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245,158,11,0.12);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.12);
+  --blue: #3b82f6;
+  --blue-bg: rgba(59,130,246,0.12);
+  --purple: #a855f7;
+  --sidebar-w: 220px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  font-family: 'DM Sans', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-size:14px; }
+
+/* LAYOUT */
+.app { display:flex; height:100vh; }
+.sidebar {
+  width:var(--sidebar-w); flex-shrink:0;
+  background:var(--bg2); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  transition:width .25s ease;
+}
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.topbar {
+  height:56px; flex-shrink:0;
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; padding:0 20px; gap:12px;
+}
+.content { flex:1; overflow-y:auto; padding:24px; }
+.content::-webkit-scrollbar { width:4px; }
+.content::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+/* SIDEBAR */
+.hotel-switcher {
+  padding:14px 12px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:10px; cursor:pointer;
+  transition:background .15s;
+}
+.hotel-switcher:hover { background:var(--bg3); }
+.hotel-logo {
+  width:30px; height:30px; border-radius:8px; background:var(--primary);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:600; font-size:12px; color:white; flex-shrink:0;
+}
+.hotel-info { flex:1; min-width:0; }
+.hotel-name { font-size:13px; font-weight:500; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hotel-sub { font-size:11px; color:var(--text3); margin-top:1px; }
+
+.nav { flex:1; padding:8px; overflow-y:auto; }
+.nav::-webkit-scrollbar { display:none; }
+.nav-section { font-size:10px; font-weight:600; color:var(--text3); letter-spacing:.08em; text-transform:uppercase; padding:10px 8px 4px; }
+.nav-item {
+  display:flex; align-items:center; gap:10px; padding:8px 10px;
+  border-radius:var(--radius-sm); cursor:pointer; color:var(--text2);
+  font-size:13px; transition:all .15s; margin-bottom:1px; position:relative;
+}
+.nav-item:hover { background:var(--bg3); color:var(--text); }
+.nav-item.active { background:var(--primary-glow); color:var(--primary-light); }
+.nav-item .ti { font-size:16px; flex-shrink:0; }
+.nav-badge {
+  margin-left:auto; font-size:10px; font-weight:600; padding:2px 6px;
+  border-radius:10px; background:var(--primary); color:white;
+}
+.nav-badge.amber { background:var(--amber); }
+.nav-divider { height:1px; background:var(--border); margin:6px 0; }
+
+.sidebar-footer {
+  padding:12px; border-top:1px solid var(--border);
+  display:flex; align-items:center; gap:10px; cursor:pointer;
+}
+.sidebar-footer:hover { background:var(--bg3); }
+.avatar {
+  width:30px; height:30px; border-radius:50%; background:var(--primary);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:600; color:white; flex-shrink:0;
+}
+.user-info { flex:1; min-width:0; }
+.user-name { font-size:13px; font-weight:500; color:var(--text); }
+.user-role { font-size:11px; color:var(--text3); }
+
+/* TOPBAR */
+.page-title { font-size:15px; font-weight:500; color:var(--text); }
+.page-sub { font-size:11px; color:var(--text3); }
+.search-box {
+  margin-left:auto; display:flex; align-items:center; gap:8px;
+  background:var(--bg3); border:1px solid var(--border); border-radius:8px;
+  padding:6px 12px; cursor:text; transition:border .15s;
+}
+.search-box:hover { border-color:var(--border2); }
+.search-box input {
+  background:none; border:none; outline:none; color:var(--text); font-size:13px;
+  width:200px; font-family:inherit;
+}
+.search-box input::placeholder { color:var(--text3); }
+.kbd { font-size:10px; color:var(--text3); background:var(--bg4); border:1px solid var(--border); border-radius:4px; padding:1px 5px; font-family:'DM Mono',monospace; }
+.btn {
+  display:inline-flex; align-items:center; gap:6px; padding:7px 14px;
+  border-radius:var(--radius-sm); font-size:13px; font-weight:500;
+  cursor:pointer; border:none; font-family:inherit; transition:all .15s;
+}
+.btn-primary { background:var(--primary); color:white; }
+.btn-primary:hover { background:var(--primary-light); }
+.btn-ghost { background:var(--bg3); color:var(--text2); border:1px solid var(--border); }
+.btn-ghost:hover { background:var(--bg4); color:var(--text); }
+.btn-sm { padding:5px 10px; font-size:12px; }
+.btn-icon { padding:6px; border-radius:var(--radius-sm); background:none; border:none; color:var(--text2); cursor:pointer; font-size:18px; transition:all .15s; }
+.btn-icon:hover { background:var(--bg3); color:var(--text); }
+.notif-btn { position:relative; }
+.notif-dot {
+  position:absolute; top:4px; right:4px; width:7px; height:7px;
+  background:var(--primary); border-radius:50%; border:2px solid var(--bg2);
+}
+
+/* CARDS & GRID */
+.card {
+  background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius);
+  padding:16px 18px;
+}
+.card-sm { padding:12px 14px; }
+.grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.grid-auto { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+
+/* KPI CARD */
+.kpi-label { font-size:11px; color:var(--text3); margin-bottom:6px; text-transform:uppercase; letter-spacing:.06em; }
+.kpi-value { font-size:26px; font-weight:500; color:var(--text); line-height:1; }
+.kpi-delta { font-size:11px; margin-top:6px; display:flex; align-items:center; gap:4px; }
+.delta-up { color:var(--green); }
+.delta-down { color:var(--red); }
+.delta-flat { color:var(--text3); }
+
+/* BADGES */
+.badge {
+  display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:500;
+  padding:3px 8px; border-radius:20px;
+}
+.badge-green { background:var(--green-bg); color:var(--green); }
+.badge-amber { background:var(--amber-bg); color:var(--amber); }
+.badge-red { background:var(--red-bg); color:var(--red); }
+.badge-blue { background:var(--blue-bg); color:var(--blue); }
+.badge-purple { background:rgba(168,85,247,0.12); color:var(--purple); }
+.badge-gray { background:var(--bg4); color:var(--text2); }
+
+/* TABLE */
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; font-size:11px; font-weight:500; color:var(--text3); text-transform:uppercase; letter-spacing:.06em; padding:10px 14px; border-bottom:1px solid var(--border); white-space:nowrap; }
+td { padding:12px 14px; border-bottom:1px solid var(--border); font-size:13px; color:var(--text2); vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:var(--bg3); cursor:pointer; }
+.td-primary { color:var(--text); font-weight:500; }
+
+/* SECTION HEADER */
+.section-hdr { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.section-title { font-size:15px; font-weight:500; color:var(--text); }
+.section-sub { font-size:12px; color:var(--text3); }
+.spacer { flex:1; }
+
+/* CALENDAR */
+.cal-container { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.cal-header { padding:12px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; }
+.cal-grid { overflow-x:auto; }
+.cal-inner { min-width:700px; }
+.cal-dates { display:flex; border-bottom:1px solid var(--border); }
+.cal-room-col { width:90px; flex-shrink:0; font-size:11px; color:var(--text3); padding:8px 12px; border-right:1px solid var(--border); }
+.cal-day-hdr { flex:1; text-align:center; font-size:11px; color:var(--text3); padding:8px 4px; border-right:1px solid var(--border); }
+.cal-day-hdr.today { color:var(--primary-light); background:var(--primary-glow); }
+.cal-row { display:flex; height:44px; border-bottom:1px solid var(--border); align-items:center; position:relative; }
+.cal-row:last-child { border-bottom:none; }
+.cal-room-label { width:90px; flex-shrink:0; padding:0 12px; font-size:12px; color:var(--text2); border-right:1px solid var(--border); height:100%; display:flex; align-items:center; gap:6px; }
+.cal-cells { flex:1; display:grid; grid-template-columns:repeat(14,1fr); height:100%; position:relative; }
+.cal-cell { border-right:1px solid var(--border); height:100%; }
+.cal-cell.avail { background:rgba(16,185,129,0.04); }
+.res-block {
+  position:absolute; top:6px; height:32px;
+  border-radius:6px; display:flex; align-items:center; padding:0 8px;
+  cursor:pointer; font-size:11px; font-weight:500; color:white;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  transition:opacity .15s; z-index:2;
+}
+.res-block:hover { opacity:.85; filter:brightness(1.1); }
+.res-indigo { background:#6366f1; }
+.res-teal { background:#0d9488; }
+.res-violet { background:#7c3aed; }
+.res-rose { background:#e11d48; }
+.res-block-maint { background:repeating-linear-gradient(45deg,#1e2230,#1e2230 4px,#262b3d 4px,#262b3d 8px); border:1px dashed #475569; color:#64748b; }
+
+/* ROOM MAP */
+.room-map { display:grid; grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:8px; }
+.room-tile {
+  height:60px; border-radius:8px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; cursor:pointer;
+  font-size:13px; font-weight:500; border:1px solid transparent;
+  transition:all .15s; gap:2px;
+}
+.room-tile:hover { transform:translateY(-1px); filter:brightness(1.1); }
+.room-tile .room-num { font-size:14px; font-weight:600; }
+.room-tile .room-type { font-size:9px; font-weight:400; opacity:.7; }
+.tile-available { background:rgba(16,185,129,0.15); border-color:rgba(16,185,129,0.3); color:#10b981; }
+.tile-occupied { background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.25); color:#ef4444; }
+.tile-cleaning { background:rgba(245,158,11,0.12); border-color:rgba(245,158,11,0.25); color:#f59e0b; }
+.tile-checkin { background:rgba(59,130,246,0.12); border-color:rgba(59,130,246,0.25); color:#3b82f6; }
+.tile-blocked { background:var(--bg4); border-color:var(--border2); color:var(--text3); }
+.tile-maint { background:rgba(168,85,247,0.1); border-color:rgba(168,85,247,0.2); border-style:dashed; color:#a855f7; }
+
+/* KANBAN */
+.kanban { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.kanban-col { background:var(--bg3); border-radius:var(--radius); padding:12px; }
+.kanban-col-hdr { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--text3); margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+.kanban-card {
+  background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+  padding:10px 12px; margin-bottom:8px; cursor:pointer; transition:all .15s;
+}
+.kanban-card:hover { border-color:var(--border2); transform:translateY(-1px); }
+.kanban-card-room { font-size:13px; font-weight:500; color:var(--text); }
+.kanban-card-meta { font-size:11px; color:var(--text3); margin-top:3px; }
+.kanban-card-footer { display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+.timer { font-size:11px; font-family:'DM Mono',monospace; color:var(--amber); }
+
+/* MODAL */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px);
+  display:flex; align-items:center; justify-content:center; z-index:100;
+  opacity:0; pointer-events:none; transition:opacity .2s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal {
+  background:var(--bg2); border:1px solid var(--border2); border-radius:14px;
+  width:560px; max-height:85vh; overflow-y:auto; padding:24px;
+  transform:translateY(8px); transition:transform .2s;
+}
+.modal-overlay.open .modal { transform:translateY(0); }
+.modal-title { font-size:17px; font-weight:500; color:var(--text); margin-bottom:4px; }
+.modal-sub { font-size:12px; color:var(--text3); margin-bottom:20px; }
+.form-row { margin-bottom:14px; }
+.form-label { font-size:11px; font-weight:500; color:var(--text2); margin-bottom:5px; display:block; text-transform:uppercase; letter-spacing:.06em; }
+.form-input {
+  width:100%; background:var(--bg3); border:1px solid var(--border2);
+  border-radius:8px; padding:9px 12px; color:var(--text); font-size:13px;
+  font-family:inherit; outline:none; transition:border .15s;
+}
+.form-input:focus { border-color:var(--primary); }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.modal-footer { display:flex; gap:8px; justify-content:flex-end; margin-top:20px; padding-top:16px; border-top:1px solid var(--border); }
+select.form-input { cursor:pointer; }
+
+/* DETAIL PANEL */
+.detail-panel {
+  position:fixed; right:0; top:0; bottom:0; width:380px;
+  background:var(--bg2); border-left:1px solid var(--border);
+  z-index:50; transform:translateX(100%); transition:transform .25s ease;
+  overflow-y:auto; padding:20px;
+}
+.detail-panel.open { transform:translateX(0); }
+.detail-panel::-webkit-scrollbar { width:3px; }
+.detail-panel::-webkit-scrollbar-thumb { background:var(--border); }
+.dp-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.dp-title { font-size:16px; font-weight:500; color:var(--text); }
+.dp-close { margin-left:auto; }
+.dp-field { margin-bottom:14px; }
+.dp-field-label { font-size:10px; font-weight:500; color:var(--text3); text-transform:uppercase; letter-spacing:.06em; margin-bottom:3px; }
+.dp-field-value { font-size:13px; color:var(--text); }
+.dp-divider { height:1px; background:var(--border); margin:16px 0; }
+.dp-actions { display:flex; flex-direction:column; gap:8px; }
+
+/* ANALYTICS */
+.bar-chart { display:flex; align-items:flex-end; gap:6px; height:120px; }
+.bar-wrap { display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; }
+.bar { width:100%; border-radius:4px 4px 0 0; background:var(--primary); opacity:.7; transition:opacity .15s; cursor:pointer; min-width:20px; }
+.bar:hover { opacity:1; }
+.bar-label { font-size:10px; color:var(--text3); }
+.bar-val { font-size:10px; color:var(--text2); }
+
+/* TOAST */
+.toast-container { position:fixed; bottom:20px; right:20px; z-index:200; display:flex; flex-direction:column; gap:8px; }
+.toast {
+  background:var(--bg3); border:1px solid var(--border2); border-radius:10px;
+  padding:12px 16px; font-size:13px; color:var(--text); display:flex; align-items:center; gap:10px;
+  min-width:280px; animation:slideIn .3s ease; box-shadow:0 8px 24px rgba(0,0,0,0.3);
+}
+@keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+.toast .ti { font-size:16px; }
+.toast-green .ti { color:var(--green); }
+.toast-amber .ti { color:var(--amber); }
+
+/* LOADING */
+.skeleton {
+  background:linear-gradient(90deg, var(--bg3) 25%, var(--bg4) 50%, var(--bg3) 75%);
+  background-size:200% 100%; animation:shimmer 1.4s infinite;
+  border-radius:6px;
+}
+@keyframes shimmer { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
+
+/* MISC */
+.dot { width:7px; height:7px; border-radius:50%; display:inline-block; }
+.dot-green { background:var(--green); }
+.dot-amber { background:var(--amber); }
+.dot-red { background:var(--red); }
+.dot-blue { background:var(--blue); }
+.dot-gray { background:var(--text3); }
+.flex { display:flex; }
+.flex-center { display:flex; align-items:center; }
+.gap-4 { gap:4px; } .gap-8 { gap:8px; } .gap-12 { gap:12px; }
+.mb-4 { margin-bottom:4px; } .mb-8 { margin-bottom:8px; } .mb-12 { margin-bottom:12px; } .mb-16 { margin-bottom:16px; } .mb-24 { margin-bottom:24px; }
+.mt-4 { margin-top:4px; } .mt-8 { margin-top:8px; } .mt-12 { margin-top:12px; }
+.text-sm { font-size:12px; } .text-xs { font-size:11px; } .text-muted { color:var(--text3); }
+.font-mono { font-family:'DM Mono',monospace; }
+.tag { font-size:10px; background:var(--bg4); color:var(--text3); padding:2px 6px; border-radius:4px; border:1px solid var(--border); }
+.divider { height:1px; background:var(--border); margin:12px 0; }
+.activity-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:3px; }
+.sparkline { display:flex; align-items:flex-end; gap:2px; height:28px; }
+.spark-bar { width:6px; border-radius:2px 2px 0 0; background:var(--primary); opacity:.5; }
+.page { display:none; animation:fadeIn .2s ease; }
+.page.active { display:block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+.tab-bar { display:flex; gap:2px; margin-bottom:20px; background:var(--bg3); border-radius:8px; padding:3px; border:1px solid var(--border); align-self:flex-start; }
+.tab-btn { padding:6px 14px; border-radius:6px; font-size:12px; font-weight:500; cursor:pointer; border:none; background:none; color:var(--text3); font-family:inherit; transition:all .15s; }
+.tab-btn.active { background:var(--bg2); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,0.2); }
+.progress-bar { height:6px; background:var(--bg4); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--primary); border-radius:3px; transition:width .4s ease; }
+.progress-fill.green { background:var(--green); }
+.progress-fill.amber { background:var(--amber); }
+.inline-flex { display:inline-flex; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ====== SIDEBAR ====== -->
+<nav class="sidebar" id="sidebar">
+  <div class="hotel-switcher" onclick="openSwitcher()">
+    <div class="hotel-logo">HC</div>
+    <div class="hotel-info">
+      <div class="hotel-name">Hotel Caribe</div>
+      <div class="hotel-sub">Cartagena · 42 hab.</div>
+    </div>
+    <i class="ti ti-selector" style="color:var(--text3);font-size:14px;flex-shrink:0"></i>
+  </div>
+
+  <div class="nav">
+    <div class="nav-item active" onclick="navigate('dashboard',this)">
+      <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="navigate('reservas',this)">
+      <i class="ti ti-calendar-event"></i><span>Reservas</span>
+      <span class="nav-badge" id="badge-reservas">3</span>
+    </div>
+    <div class="nav-item" onclick="navigate('calendario',this)">
+      <i class="ti ti-calendar"></i><span>Calendario</span>
+    </div>
+    <div class="nav-item" onclick="navigate('habitaciones',this)">
+      <i class="ti ti-bed"></i><span>Habitaciones</span>
+    </div>
+    <div class="nav-item" onclick="navigate('huespedes',this)">
+      <i class="ti ti-users"></i><span>Huéspedes</span>
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-item" onclick="navigate('housekeeping',this)">
+      <i class="ti ti-wash"></i><span>Housekeeping</span>
+      <span class="nav-badge amber" id="badge-hk">7</span>
+    </div>
+    <div class="nav-item" onclick="navigate('staff',this)">
+      <i class="ti ti-user-check"></i><span>Staff</span>
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-item" onclick="navigate('analytics',this)">
+      <i class="ti ti-chart-bar"></i><span>Analytics</span>
+    </div>
+    <div class="nav-item" onclick="navigate('tarifas',this)">
+      <i class="ti ti-tag"></i><span>Tarifas</span>
+    </div>
+    <div class="nav-item" onclick="navigate('canales',this)">
+      <i class="ti ti-plug"></i><span>Canales</span>
+    </div>
+    <div class="nav-item" onclick="navigate('configuracion',this)">
+      <i class="ti ti-settings"></i><span>Configuración</span>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="avatar">AL</div>
+    <div class="user-info">
+      <div class="user-name">Ana López</div>
+      <div class="user-role">Manager · Admin</div>
+    </div>
+    <button class="btn-icon"><i class="ti ti-dots-vertical"></i></button>
+  </div>
+</nav>
+
+<!-- ====== MAIN ====== -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="topbar-title">Dashboard</div>
+      <div class="page-sub" id="topbar-sub">Domingo, 25 de mayo 2026</div>
+    </div>
+    <div class="search-box" style="margin-left:auto;">
+      <i class="ti ti-search" style="color:var(--text3);font-size:15px;flex-shrink:0"></i>
+      <input type="text" placeholder="Buscar reserva, huésped, habitación..." id="global-search" oninput="handleSearch(this.value)">
+      <span class="kbd">⌘K</span>
+    </div>
+    <button class="btn-icon notif-btn" onclick="showToast('No hay notificaciones nuevas','ti-bell','toast-amber')">
+      <i class="ti ti-bell"></i><span class="notif-dot"></span>
+    </button>
+    <button class="btn btn-primary" onclick="openModal('modal-nueva-reserva')">
+      <i class="ti ti-plus"></i> Nueva reserva
+    </button>
+  </div>
+
+  <div class="content" id="content">
+
+    <!-- ====== DASHBOARD ====== -->
+    <div class="page active" id="page-dashboard">
+      <div class="grid-4 mb-16">
+        <div class="card">
+          <div class="kpi-label">Ocupación hoy</div>
+          <div class="kpi-value">87%</div>
+          <div class="kpi-delta delta-up"><i class="ti ti-trending-up" style="font-size:13px"></i> +5% vs ayer</div>
+          <div class="sparkline mt-8">
+            <div class="spark-bar" style="height:40%"></div><div class="spark-bar" style="height:55%"></div>
+            <div class="spark-bar" style="height:50%"></div><div class="spark-bar" style="height:70%"></div>
+            <div class="spark-bar" style="height:65%"></div><div class="spark-bar" style="height:80%"></div>
+            <div class="spark-bar" style="height:87%;opacity:.9;background:var(--green)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Revenue hoy</div>
+          <div class="kpi-value">$12.4k</div>
+          <div class="kpi-delta delta-up"><i class="ti ti-trending-up" style="font-size:13px"></i> +12% vs ayer</div>
+          <div class="sparkline mt-8">
+            <div class="spark-bar" style="height:50%"></div><div class="spark-bar" style="height:60%"></div>
+            <div class="spark-bar" style="height:45%"></div><div class="spark-bar" style="height:75%"></div>
+            <div class="spark-bar" style="height:70%"></div><div class="spark-bar" style="height:85%"></div>
+            <div class="spark-bar" style="height:95%;opacity:.9;background:var(--green)"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Check-ins hoy</div>
+          <div class="kpi-value">8</div>
+          <div class="kpi-delta delta-flat"><i class="ti ti-clock" style="font-size:13px"></i> 3 pendientes</div>
+          <div style="margin-top:10px;display:flex;gap:6px;">
+            <span class="badge badge-green">5 realizados</span>
+            <span class="badge badge-amber">3 pendientes</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">ADR</div>
+          <div class="kpi-value">$338</div>
+          <div class="kpi-delta delta-flat"><i class="ti ti-minus" style="font-size:13px"></i> Sin cambios</div>
+          <div class="sparkline mt-8">
+            <div class="spark-bar" style="height:60%"></div><div class="spark-bar" style="height:65%"></div>
+            <div class="spark-bar" style="height:58%"></div><div class="spark-bar" style="height:62%"></div>
+            <div class="spark-bar" style="height:64%"></div><div class="spark-bar" style="height:61%"></div>
+            <div class="spark-bar" style="height:62%;background:var(--amber)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-16" style="grid-template-columns:1fr 320px">
+        <!-- Activity feed -->
+        <div class="card">
+          <div class="section-hdr mb-12">
+            <span class="section-title">Actividad en tiempo real</span>
+            <span class="badge badge-green ml-auto" style="margin-left:auto"><span class="dot dot-green" style="width:5px;height:5px"></span> Live</span>
+          </div>
+          <div id="activity-feed">
+            <!-- populated by JS -->
+          </div>
+        </div>
+        <!-- Room status summary -->
+        <div class="card">
+          <div class="section-title mb-12">Estado de habitaciones</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <div class="flex-center gap-8 mb-4">
+                <span class="dot dot-green"></span>
+                <span class="text-sm">Disponibles</span>
+                <span style="margin-left:auto;font-size:13px;font-weight:500;color:var(--green)">5</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill green" style="width:12%"></div></div>
+            </div>
+            <div>
+              <div class="flex-center gap-8 mb-4">
+                <span class="dot dot-red"></span>
+                <span class="text-sm">Ocupadas</span>
+                <span style="margin-left:auto;font-size:13px;font-weight:500;color:var(--red)">32</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:76%;background:var(--red)"></div></div>
+            </div>
+            <div>
+              <div class="flex-center gap-8 mb-4">
+                <span class="dot dot-amber"></span>
+                <span class="text-sm">Limpieza</span>
+                <span style="margin-left:auto;font-size:13px;font-weight:500;color:var(--amber)">7</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill amber" style="width:17%"></div></div>
+            </div>
+            <div>
+              <div class="flex-center gap-8 mb-4">
+                <span class="dot" style="background:var(--blue)"></span>
+                <span class="text-sm">Check-in hoy</span>
+                <span style="margin-left:auto;font-size:13px;font-weight:500;color:var(--blue)">3</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:7%;background:var(--blue)"></div></div>
+            </div>
+            <div>
+              <div class="flex-center gap-8 mb-4">
+                <span class="dot dot-gray"></span>
+                <span class="text-sm">Bloqueadas</span>
+                <span style="margin-left:auto;font-size:13px;font-weight:500;color:var(--text3)">2</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:5%;background:var(--text3)"></div></div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div style="text-align:center;font-size:11px;color:var(--text3)">Total: 42 habitaciones · Ocupación: <strong style="color:var(--text)">87%</strong></div>
+        </div>
+      </div>
+
+      <!-- Check-ins today -->
+      <div class="card">
+        <div class="section-hdr mb-12">
+          <span class="section-title">Check-ins de hoy</span>
+          <span class="section-sub" style="margin-left:8px">8 llegadas programadas</span>
+          <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="navigate('reservas',null)">Ver todas</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Huésped</th><th>Habitación</th><th>Llegada</th><th>Salida</th><th>Canal</th><th>Estado</th><th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr onclick="openDetailPanel('res001')">
+                <td><div class="td-primary">María García</div><div class="text-xs text-muted">2 adultos</div></td>
+                <td><span class="td-primary">201</span> <span class="tag">Suite</span></td>
+                <td class="font-mono" style="font-size:12px">Hoy 14:00</td>
+                <td class="font-mono" style="font-size:12px">28 may</td>
+                <td><span class="badge badge-blue">Booking.com</span></td>
+                <td><span class="badge badge-green">Confirmada</span></td>
+                <td><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();doCheckin('María García','201')">Check-in</button></td>
+              </tr>
+              <tr onclick="openDetailPanel('res002')">
+                <td><div class="td-primary">Carlos Medina</div><div class="text-xs text-muted">1 adulto</div></td>
+                <td><span class="td-primary">105</span> <span class="tag">Std</span></td>
+                <td class="font-mono" style="font-size:12px">Hoy 15:30</td>
+                <td class="font-mono" style="font-size:12px">27 may</td>
+                <td><span class="badge badge-purple">Airbnb</span></td>
+                <td><span class="badge badge-amber">Pendiente</span></td>
+                <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDetailPanel('res002')">Ver</button></td>
+              </tr>
+              <tr onclick="openDetailPanel('res003')">
+                <td><div class="td-primary">Ana Ramírez <span class="badge badge-amber" style="font-size:10px;margin-left:4px">VIP</span></div><div class="text-xs text-muted">2 adultos · 1 niño</div></td>
+                <td><span class="td-primary">302</span> <span class="tag">Suite Prem.</span></td>
+                <td class="font-mono" style="font-size:12px">Hoy 16:00</td>
+                <td class="font-mono" style="font-size:12px">31 may</td>
+                <td><span class="badge badge-green">Directo</span></td>
+                <td><span class="badge badge-green">Confirmada</span></td>
+                <td><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();doCheckin('Ana Ramírez','302')">Check-in</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== RESERVAS ====== -->
+    <div class="page" id="page-reservas">
+      <div class="flex-center gap-8 mb-16" style="flex-wrap:wrap">
+        <div style="display:flex;gap:4px;background:var(--bg3);border-radius:8px;padding:3px;border:1px solid var(--border);">
+          <button class="tab-btn active" onclick="filterRes('todas',this)">Todas</button>
+          <button class="tab-btn" onclick="filterRes('hoy',this)">Hoy</button>
+          <button class="tab-btn" onclick="filterRes('checkin',this)">Check-in</button>
+          <button class="tab-btn" onclick="filterRes('checkout',this)">Check-out</button>
+          <button class="tab-btn" onclick="filterRes('pendientes',this)">Pendientes</button>
+        </div>
+        <div class="search-box" style="margin-left:0;flex:1;max-width:300px">
+          <i class="ti ti-search" style="color:var(--text3);font-size:14px"></i>
+          <input type="text" placeholder="Buscar reserva..." oninput="filterResSearch(this.value)">
+        </div>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-filter"></i> Filtros</button>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-download"></i> Exportar</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-nueva-reserva')"><i class="ti ti-plus"></i> Nueva</button>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrap">
+          <table id="res-table">
+            <thead>
+              <tr>
+                <th>Folio</th><th>Huésped</th><th>Habitación</th><th>Llegada</th><th>Salida</th><th>Noches</th><th>Canal</th><th>Total</th><th>Estado</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="res-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CALENDARIO ====== -->
+    <div class="page" id="page-calendario">
+      <div class="flex-center gap-8 mb-16">
+        <div style="display:flex;gap:4px;background:var(--bg3);border-radius:8px;padding:3px;border:1px solid var(--border);">
+          <button class="tab-btn active" onclick="switchCalView('timeline',this)">Timeline</button>
+          <button class="tab-btn" onclick="switchCalView('mes',this)">Mes</button>
+          <button class="tab-btn" onclick="switchCalView('mapa',this)">Mapa hab.</button>
+        </div>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-chevron-left"></i></button>
+        <span style="font-size:13px;font-weight:500;min-width:140px;text-align:center" id="cal-range">24 may — 6 jun 2026</span>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-chevron-right"></i></button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-filter"></i> Piso</button>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-filter"></i> Tipo</button>
+      </div>
+      <div id="cal-timeline">
+        <div class="cal-container">
+          <div class="cal-grid">
+            <div class="cal-inner" id="cal-inner"><!-- populated by JS --></div>
+          </div>
+        </div>
+      </div>
+      <div id="cal-mapa" style="display:none">
+        <div class="card mb-12">
+          <div class="section-title mb-12">Mapa de habitaciones — Piso 1</div>
+          <div class="room-map" id="floor1-map"></div>
+        </div>
+        <div class="card mb-12">
+          <div class="section-title mb-12">Mapa de habitaciones — Piso 2</div>
+          <div class="room-map" id="floor2-map"></div>
+        </div>
+        <div class="card">
+          <div class="section-title mb-12">Mapa de habitaciones — Piso 3</div>
+          <div class="room-map" id="floor3-map"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== HABITACIONES ====== -->
+    <div class="page" id="page-habitaciones">
+      <div class="flex-center gap-8 mb-16">
+        <div style="display:flex;gap:4px;background:var(--bg3);border-radius:8px;padding:3px;border:1px solid var(--border);">
+          <button class="tab-btn active" onclick="switchRoomsView('mapa',this)">Mapa</button>
+          <button class="tab-btn" onclick="switchRoomsView('lista',this)">Lista</button>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-filter"></i> Filtrar</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-nueva-hab')"><i class="ti ti-plus"></i> Nueva hab.</button>
+      </div>
+      <!-- Legend -->
+      <div class="flex-center gap-12 mb-16" style="flex-wrap:wrap">
+        <div class="flex-center gap-4"><div class="dot dot-green"></div><span class="text-xs text-muted">Disponible</span></div>
+        <div class="flex-center gap-4"><div class="dot dot-red"></div><span class="text-xs text-muted">Ocupada</span></div>
+        <div class="flex-center gap-4"><div class="dot dot-amber"></div><span class="text-xs text-muted">Limpieza</span></div>
+        <div class="flex-center gap-4"><div class="dot" style="background:var(--blue)"></div><span class="text-xs text-muted">Check-in hoy</span></div>
+        <div class="flex-center gap-4"><div class="dot dot-gray"></div><span class="text-xs text-muted">Bloqueada</span></div>
+        <div class="flex-center gap-4"><div class="dot" style="background:var(--purple)"></div><span class="text-xs text-muted">Mantenimiento</span></div>
+      </div>
+      <div id="rooms-mapa">
+        <div class="card mb-12"><div class="section-title mb-12">Piso 1</div><div class="room-map" id="hab-floor1"></div></div>
+        <div class="card mb-12"><div class="section-title mb-12">Piso 2</div><div class="room-map" id="hab-floor2"></div></div>
+        <div class="card"><div class="section-title mb-12">Piso 3</div><div class="room-map" id="hab-floor3"></div></div>
+      </div>
+      <div id="rooms-lista" style="display:none">
+        <div class="card" style="padding:0">
+          <div class="table-wrap">
+            <table id="rooms-table">
+              <thead><tr><th>Hab.</th><th>Tipo</th><th>Piso</th><th>Capacidad</th><th>Tarifa base</th><th>Estado</th><th>Última acción</th><th>Acciones</th></tr></thead>
+              <tbody id="rooms-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== HUÉSPEDES ====== -->
+    <div class="page" id="page-huespedes">
+      <div class="flex-center gap-8 mb-16">
+        <div class="search-box" style="margin-left:0;flex:1;max-width:300px">
+          <i class="ti ti-search" style="color:var(--text3);font-size:14px"></i>
+          <input type="text" placeholder="Buscar huésped...">
+        </div>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-filter"></i> Filtros</button>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-download"></i> Exportar</button>
+        <button class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> Nuevo huésped</button>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Huésped</th><th>Email</th><th>Teléfono</th><th>País</th><th>Reservas</th><th>Última visita</th><th>Tipo</th></tr></thead>
+            <tbody id="guests-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== HOUSEKEEPING ====== -->
+    <div class="page" id="page-housekeeping">
+      <div class="grid-4 mb-16">
+        <div class="card card-sm">
+          <div class="kpi-label">Por limpiar</div>
+          <div class="kpi-value" style="font-size:20px;color:var(--amber)">4</div>
+        </div>
+        <div class="card card-sm">
+          <div class="kpi-label">En limpieza</div>
+          <div class="kpi-value" style="font-size:20px;color:var(--blue)">3</div>
+        </div>
+        <div class="card card-sm">
+          <div class="kpi-label">En inspección</div>
+          <div class="kpi-value" style="font-size:20px;color:var(--purple)">2</div>
+        </div>
+        <div class="card card-sm">
+          <div class="kpi-label">Listas hoy</div>
+          <div class="kpi-value" style="font-size:20px;color:var(--green)">8</div>
+        </div>
+      </div>
+      <div class="kanban" id="hk-kanban"><!-- populated by JS --></div>
+    </div>
+
+    <!-- ====== STAFF ====== -->
+    <div class="page" id="page-staff">
+      <div class="flex-center gap-8 mb-16">
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-nuevo-staff')"><i class="ti ti-plus"></i> Añadir miembro</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-filter"></i> Filtrar por rol</button>
+      </div>
+      <div class="grid-3" id="staff-grid"><!-- populated by JS --></div>
+    </div>
+
+    <!-- ====== ANALYTICS ====== -->
+    <div class="page" id="page-analytics">
+      <div class="flex-center gap-8 mb-16">
+        <select class="form-input" style="width:auto;padding:6px 10px;font-size:12px">
+          <option>Últimos 30 días</option><option>Últimos 7 días</option><option>Este mes</option><option>Personalizado</option>
+        </select>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-download"></i> Exportar PDF</button>
+        <button class="btn btn-ghost btn-sm"><i class="ti ti-mail"></i> Programar reporte</button>
+      </div>
+      <div class="grid-4 mb-16">
+        <div class="card">
+          <div class="kpi-label">RevPAR</div>
+          <div class="kpi-value">$294</div>
+          <div class="kpi-delta delta-up"><i class="ti ti-trending-up" style="font-size:13px"></i> +8.3% vs mes ant.</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">ADR promedio</div>
+          <div class="kpi-value">$338</div>
+          <div class="kpi-delta delta-up"><i class="ti ti-trending-up" style="font-size:13px"></i> +2.1%</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Ocupación media</div>
+          <div class="kpi-value">87%</div>
+          <div class="kpi-delta delta-up"><i class="ti ti-trending-up" style="font-size:13px"></i> +3 pts</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Noches promedio</div>
+          <div class="kpi-value">3.2</div>
+          <div class="kpi-delta delta-flat"><i class="ti ti-minus" style="font-size:13px"></i> Sin cambios</div>
+        </div>
+      </div>
+      <div class="grid-2 mb-16">
+        <div class="card">
+          <div class="section-title mb-4">Revenue por semana</div>
+          <div class="text-xs text-muted mb-16">Últimas 7 semanas</div>
+          <div class="bar-chart" id="revenue-chart"></div>
+        </div>
+        <div class="card">
+          <div class="section-title mb-4">Mix de canales</div>
+          <div class="text-xs text-muted mb-12">% de reservas por origen</div>
+          <div id="channel-chart" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title mb-4">Ocupación diaria — Mayo 2026</div>
+        <div class="text-xs text-muted mb-16">Porcentaje de ocupación por día</div>
+        <div style="display:flex;align-items:flex-end;gap:3px;height:80px;" id="occ-heatmap"></div>
+      </div>
+    </div>
+
+    <!-- ====== TARIFAS ====== -->
+    <div class="page" id="page-tarifas">
+      <div class="flex-center gap-8 mb-16">
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-nueva-tarifa')"><i class="ti ti-plus"></i> Nueva tarifa</button>
+        <div class="spacer"></div>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Plan de tarifa</th><th>Tipo hab.</th><th>Precio base</th><th>Fin de semana</th><th>Temporada alta</th><th>Canales</th><th>Estado</th></tr></thead>
+            <tbody>
+              <tr><td class="td-primary">BAR Estándar</td><td>Estándar Doble</td><td>$180</td><td>$220</td><td>$260</td><td><span class="badge badge-green">Todos</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+              <tr><td class="td-primary">No Reembolsable</td><td>Estándar Doble</td><td>$150</td><td>$190</td><td>$220</td><td><span class="badge badge-green">Todos</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+              <tr><td class="td-primary">Suite Premium</td><td>Suite</td><td>$320</td><td>$380</td><td>$450</td><td><span class="badge badge-blue">Directo</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+              <tr><td class="td-primary">Early Bird -15%</td><td>Todos</td><td>Dinámico</td><td>Dinámico</td><td>Dinámico</td><td><span class="badge badge-green">Todos</span></td><td><span class="badge badge-amber">Temporal</span></td></tr>
+              <tr><td class="td-primary">Corporativo</td><td>Estándar Doble</td><td>$165</td><td>$165</td><td>$200</td><td><span class="badge badge-purple">B2B</span></td><td><span class="badge badge-green">Activa</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CANALES ====== -->
+    <div class="page" id="page-canales">
+      <div class="grid-3 mb-16">
+        <div class="card flex-center gap-12">
+          <div style="width:44px;height:44px;border-radius:10px;background:#003580;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <span style="color:white;font-size:11px;font-weight:700">BK</span>
+          </div>
+          <div>
+            <div class="td-primary mb-4">Booking.com</div>
+            <div class="text-xs text-muted">43% del total · Conectado</div>
+          </div>
+          <span class="badge badge-green" style="margin-left:auto">Activo</span>
+        </div>
+        <div class="card flex-center gap-12">
+          <div style="width:44px;height:44px;border-radius:10px;background:#ff5a5f;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <span style="color:white;font-size:11px;font-weight:700">AB</span>
+          </div>
+          <div>
+            <div class="td-primary mb-4">Airbnb</div>
+            <div class="text-xs text-muted">28% del total · Conectado</div>
+          </div>
+          <span class="badge badge-green" style="margin-left:auto">Activo</span>
+        </div>
+        <div class="card flex-center gap-12">
+          <div style="width:44px;height:44px;border-radius:10px;background:#6366f1;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i class="ti ti-building" style="color:white;font-size:18px"></i>
+          </div>
+          <div>
+            <div class="td-primary mb-4">Canal Directo</div>
+            <div class="text-xs text-muted">29% del total · Web propia</div>
+          </div>
+          <span class="badge badge-green" style="margin-left:auto">Activo</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title mb-16">Sincronización de inventario</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="flex-center gap-12">
+            <span class="dot dot-green"></span>
+            <span class="text-sm" style="flex:1">Booking.com</span>
+            <span class="text-xs text-muted font-mono">Última sync: hace 2 min</span>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Sincronizando Booking.com...','ti-refresh','toast-amber')"><i class="ti ti-refresh"></i> Sync</button>
+          </div>
+          <div class="flex-center gap-12">
+            <span class="dot dot-green"></span>
+            <span class="text-sm" style="flex:1">Airbnb</span>
+            <span class="text-xs text-muted font-mono">Última sync: hace 5 min</span>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Sincronizando Airbnb...','ti-refresh','toast-amber')"><i class="ti ti-refresh"></i> Sync</button>
+          </div>
+          <div class="flex-center gap-12">
+            <span class="dot dot-amber"></span>
+            <span class="text-sm" style="flex:1">Expedia</span>
+            <span class="text-xs text-muted font-mono">Sin conectar</span>
+            <button class="btn btn-primary btn-sm"><i class="ti ti-plug"></i> Conectar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== CONFIGURACION ====== -->
+    <div class="page" id="page-configuracion">
+      <div class="grid-2">
+        <div class="card mb-12">
+          <div class="section-title mb-16">Información del hotel</div>
+          <div class="form-row"><label class="form-label">Nombre del hotel</label><input class="form-input" value="Hotel Caribe"></div>
+          <div class="form-row"><label class="form-label">Ciudad</label><input class="form-input" value="Cartagena, Colombia"></div>
+          <div class="form-row"><label class="form-label">Email de contacto</label><input class="form-input" value="recepcion@hotelcaribe.co"></div>
+          <div class="form-row"><label class="form-label">Teléfono</label><input class="form-input" value="+57 5 6556600"></div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Configuración guardada correctamente','ti-check','toast-green')">Guardar cambios</button>
+        </div>
+        <div class="card mb-12">
+          <div class="section-title mb-16">Políticas</div>
+          <div class="form-row"><label class="form-label">Check-in</label><input class="form-input" value="15:00"></div>
+          <div class="form-row"><label class="form-label">Check-out</label><input class="form-input" value="12:00"></div>
+          <div class="form-row"><label class="form-label">Depósito requerido</label><select class="form-input"><option>50% al reservar</option><option>100% al reservar</option><option>Al llegar</option></select></div>
+          <div class="form-row"><label class="form-label">Cancelación</label><select class="form-input"><option>Gratuita hasta 48h antes</option><option>No reembolsable</option><option>Flexible</option></select></div>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Políticas actualizadas','ti-check','toast-green')">Guardar</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title mb-16">Multi-hotel</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="flex-center gap-12 card card-sm" style="background:var(--bg3)">
+            <div class="hotel-logo">HC</div>
+            <div class="flex-1"><div class="td-primary">Hotel Caribe</div><div class="text-xs text-muted">Cartagena · 42 hab.</div></div>
+            <span class="badge badge-green">Activo</span>
+          </div>
+          <div class="flex-center gap-12 card card-sm" style="background:var(--bg3)">
+            <div class="hotel-logo" style="background:#0d9488">HS</div>
+            <div style="flex:1"><div class="td-primary">Hotel Santamar</div><div class="text-xs text-muted">Barranquilla · 28 hab.</div></div>
+            <span class="badge badge-gray">Inactivo</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" style="align-self:flex-start" onclick="openModal('modal-nuevo-hotel')"><i class="ti ti-plus"></i> Agregar propiedad</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ====== MODALES ====== -->
+
+<!-- Nueva Reserva -->
+<div class="modal-overlay" id="modal-nueva-reserva">
+  <div class="modal">
+    <div class="modal-title">Nueva reserva</div>
+    <div class="modal-sub">Completa los datos para crear la reserva</div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">Nombre del huésped</label><input class="form-input" placeholder="Juan García"></div>
+      <div class="form-row"><label class="form-label">Email</label><input class="form-input" placeholder="juan@email.com"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">Fecha llegada</label><input class="form-input" type="date"></div>
+      <div class="form-row"><label class="form-label">Fecha salida</label><input class="form-input" type="date"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">Habitación</label><select class="form-input"><option>101 - Estándar Doble</option><option>202 - Estándar Doble</option><option>301 - Suite</option><option>302 - Suite Premium</option></select></div>
+      <div class="form-row"><label class="form-label">Canal</label><select class="form-input"><option>Directo</option><option>Booking.com</option><option>Airbnb</option><option>Teléfono</option></select></div>
+    </div>
+    <div class="form-row"><label class="form-label">Notas internas</label><textarea class="form-input" rows="2" placeholder="Peticiones especiales, alergias, preferencias..."></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-nueva-reserva')">Cancelar</button>
+      <button class="btn btn-primary" onclick="createReservation()"><i class="ti ti-check"></i> Crear reserva</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nueva Habitación -->
+<div class="modal-overlay" id="modal-nueva-hab">
+  <div class="modal">
+    <div class="modal-title">Nueva habitación</div>
+    <div class="modal-sub">Configura los datos de la habitación</div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">Número</label><input class="form-input" placeholder="401"></div>
+      <div class="form-row"><label class="form-label">Tipo</label><select class="form-input"><option>Estándar</option><option>Estándar Doble</option><option>Suite</option><option>Suite Premium</option></select></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">Piso</label><input class="form-input" placeholder="4"></div>
+      <div class="form-row"><label class="form-label">Capacidad</label><input class="form-input" type="number" placeholder="2"></div>
+    </div>
+    <div class="form-row"><label class="form-label">Tarifa base</label><input class="form-input" placeholder="$180"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-nueva-hab')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-nueva-hab');showToast('Habitación creada correctamente','ti-check','toast-green')">Crear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nueva Tarifa -->
+<div class="modal-overlay" id="modal-nueva-tarifa">
+  <div class="modal">
+    <div class="modal-title">Nuevo plan de tarifa</div>
+    <div class="form-row"><label class="form-label">Nombre del plan</label><input class="form-input" placeholder="BAR Temporada Alta"></div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">Precio base</label><input class="form-input" placeholder="$200"></div>
+      <div class="form-row"><label class="form-label">Precio fin de semana</label><input class="form-input" placeholder="$250"></div>
+    </div>
+    <div class="form-row"><label class="form-label">Tipo de habitación</label><select class="form-input"><option>Todos</option><option>Estándar</option><option>Suite</option></select></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-nueva-tarifa')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-nueva-tarifa');showToast('Tarifa creada','ti-check','toast-green')">Crear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nuevo Staff -->
+<div class="modal-overlay" id="modal-nuevo-staff">
+  <div class="modal">
+    <div class="modal-title">Nuevo miembro de staff</div>
+    <div class="form-grid">
+      <div class="form-row"><label class="form-label">Nombre</label><input class="form-input" placeholder="Laura Pérez"></div>
+      <div class="form-row"><label class="form-label">Email</label><input class="form-input" placeholder="laura@hotel.co"></div>
+    </div>
+    <div class="form-row"><label class="form-label">Rol</label><select class="form-input"><option>Recepcionista</option><option>Housekeeping</option><option>Manager</option><option>Mantenimiento</option></select></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-nuevo-staff')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-nuevo-staff');showToast('Miembro añadido al equipo','ti-check','toast-green')">Añadir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nuevo Hotel -->
+<div class="modal-overlay" id="modal-nuevo-hotel">
+  <div class="modal">
+    <div class="modal-title">Agregar propiedad</div>
+    <div class="form-row"><label class="form-label">Nombre del hotel</label><input class="form-input" placeholder="Hotel Playa"></div>
+    <div class="form-row"><label class="form-label">Ciudad</label><input class="form-input" placeholder="Santa Marta, Colombia"></div>
+    <div class="form-row"><label class="form-label">Número de habitaciones</label><input class="form-input" type="number" placeholder="36"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-nuevo-hotel')">Cancelar</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-nuevo-hotel');showToast('Propiedad agregada al grupo','ti-check','toast-green')">Agregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hotel Switcher -->
+<div class="modal-overlay" id="modal-switcher">
+  <div class="modal" style="width:360px">
+    <div class="modal-title mb-12">Cambiar propiedad</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="card flex-center gap-12" style="cursor:pointer;border-color:var(--primary)" onclick="switchHotel('Hotel Caribe','HC','Cartagena','#6366f1')">
+        <div class="hotel-logo">HC</div>
+        <div style="flex:1"><div class="td-primary">Hotel Caribe</div><div class="text-xs text-muted">Cartagena · 42 hab.</div></div>
+        <i class="ti ti-check" style="color:var(--primary)"></i>
+      </div>
+      <div class="card flex-center gap-12" style="cursor:pointer" onclick="switchHotel('Hotel Santamar','HS','Barranquilla','#0d9488')">
+        <div class="hotel-logo" style="background:#0d9488">HS</div>
+        <div style="flex:1"><div class="td-primary">Hotel Santamar</div><div class="text-xs text-muted">Barranquilla · 28 hab.</div></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-switcher')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Panel -->
+<div class="detail-panel" id="detail-panel">
+  <div class="dp-header">
+    <div>
+      <div class="dp-title" id="dp-title">Reserva #RES-001</div>
+      <div class="text-xs text-muted" id="dp-folio">Folio: HC-2026-001</div>
+    </div>
+    <button class="btn-icon dp-close" onclick="closeDetailPanel()"><i class="ti ti-x"></i></button>
+  </div>
+  <div id="dp-body"><!-- populated by JS --></div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ====== DATA ======
+const reservations = [
+  {id:'res001',folio:'HC-001',guest:'María García',room:'201',type:'Suite',checkin:'2026-05-25',checkout:'2026-05-28',nights:3,channel:'Booking.com',total:'$1,014',status:'confirmed',phone:'+57 310 555 0001',email:'maria@email.com',adults:2,children:0,notes:'Cama extra solicitada'},
+  {id:'res002',folio:'HC-002',guest:'Carlos Medina',room:'105',type:'Estándar',checkin:'2026-05-25',checkout:'2026-05-27',nights:2,channel:'Airbnb',total:'$360',status:'pending',phone:'+57 315 555 0002',email:'carlos@email.com',adults:1,children:0,notes:''},
+  {id:'res003',folio:'HC-003',guest:'Ana Ramírez',room:'302',type:'Suite Premium',checkin:'2026-05-25',checkout:'2026-05-31',nights:6,channel:'Directo',total:'$2,700',status:'confirmed',phone:'+57 300 555 0003',email:'ana@email.com',adults:2,children:1,notes:'VIP · Champagne al llegar'},
+  {id:'res004',folio:'HC-004',guest:'Roberto Torres',room:'108',type:'Estándar',checkin:'2026-05-24',checkout:'2026-05-26',nights:2,channel:'Booking.com',total:'$360',status:'checkin',phone:'+57 314 555 0004',email:'roberto@email.com',adults:2,children:0,notes:''},
+  {id:'res005',folio:'HC-005',guest:'Lucía Fernández',room:'210',type:'Estándar',checkin:'2026-05-23',checkout:'2026-05-25',nights:2,channel:'Directo',total:'$360',status:'checkout',phone:'+57 311 555 0005',email:'lucia@email.com',adults:1,children:0,notes:''},
+  {id:'res006',folio:'HC-006',guest:'Miguel Sánchez',room:'115',type:'Estándar',checkin:'2026-05-22',checkout:'2026-05-24',nights:2,channel:'Airbnb',total:'$340',status:'cancelled',phone:'+57 317 555 0006',email:'miguel@email.com',adults:2,children:0,notes:'Canceló por viaje de trabajo'},
+  {id:'res007',folio:'HC-007',guest:'Isabel Moreno',room:'305',type:'Suite',checkin:'2026-05-26',checkout:'2026-05-29',nights:3,channel:'Booking.com',total:'$960',status:'confirmed',phone:'+57 318 555 0007',email:'isabel@email.com',adults:2,children:2,notes:'Cuna para bebé'},
+  {id:'res008',folio:'HC-008',guest:'Diego Vargas',room:'101',type:'Estándar',checkin:'2026-05-27',checkout:'2026-05-30',nights:3,channel:'Directo',total:'$540',status:'confirmed',phone:'+57 312 555 0008',email:'diego@email.com',adults:1,children:0,notes:''},
+];
+
+const rooms = [
+  {num:'101',type:'Estándar',floor:1,capacity:2,rate:'$180',status:'available'},
+  {num:'102',type:'Estándar',floor:1,capacity:2,rate:'$180',status:'occupied'},
+  {num:'103',type:'Estándar',floor:1,capacity:2,rate:'$180',status:'cleaning'},
+  {num:'104',type:'Estándar',floor:1,capacity:2,rate:'$180',status:'occupied'},
+  {num:'105',type:'Estándar',floor:1,capacity:2,rate:'$180',status:'checkin'},
+  {num:'106',type:'Estándar',floor:1,capacity:2,rate:'$180',status:'occupied'},
+  {num:'107',type:'Estándar',floor:1,capacity:2,rate:'$180',status:'occupied'},
+  {num:'108',type:'Estándar',floor:1,capacity:2,rate:'$180',status:'occupied'},
+  {num:'109',type:'Estándar',floor:1,capacity:2,rate:'$180',status:'cleaning'},
+  {num:'110',type:'Suite',floor:1,capacity:4,rate:'$320',status:'blocked'},
+  {num:'201',type:'Suite',floor:2,capacity:4,rate:'$320',status:'checkin'},
+  {num:'202',type:'Estándar',floor:2,capacity:2,rate:'$180',status:'available'},
+  {num:'203',type:'Estándar',floor:2,capacity:2,rate:'$180',status:'occupied'},
+  {num:'204',type:'Estándar',floor:2,capacity:2,rate:'$180',status:'maintenance'},
+  {num:'205',type:'Estándar',floor:2,capacity:2,rate:'$180',status:'occupied'},
+  {num:'206',type:'Estándar',floor:2,capacity:2,rate:'$180',status:'occupied'},
+  {num:'207',type:'Suite',floor:2,capacity:4,rate:'$320',status:'occupied'},
+  {num:'208',type:'Estándar',floor:2,capacity:2,rate:'$180',status:'cleaning'},
+  {num:'209',type:'Estándar',floor:2,capacity:2,rate:'$180',status:'available'},
+  {num:'210',type:'Estándar',floor:2,capacity:2,rate:'$180',status:'occupied'},
+  {num:'301',type:'Suite',floor:3,capacity:4,rate:'$320',status:'occupied'},
+  {num:'302',type:'Suite Premium',floor:3,capacity:6,rate:'$450',status:'occupied'},
+  {num:'303',type:'Suite',floor:3,capacity:4,rate:'$320',status:'available'},
+  {num:'304',type:'Estándar',floor:2,capacity:2,rate:'$180',status:'occupied'},
+  {num:'305',type:'Suite',floor:3,capacity:4,rate:'$320',status:'occupied'},
+];
+
+const hkTasks = {
+  'por-limpiar':[
+    {room:'201',type:'Suite',priority:'alta',note:'Check-out 10:30',assigned:''},
+    {room:'105',type:'Estándar',priority:'normal',note:'Check-out 11:00',assigned:''},
+    {room:'305',type:'Suite',priority:'alta',note:'Check-out 10:00',assigned:''},
+    {room:'208',type:'Estándar',priority:'normal',note:'Check-out 12:00',assigned:''},
+  ],
+  'en-limpieza':[
+    {room:'103',type:'Estándar',priority:'normal',note:'Laura P.',timer:'18min',assigned:'LP'},
+    {room:'308',type:'Suite',priority:'alta',note:'Carlos M.',timer:'5min',assigned:'CM'},
+    {room:'109',type:'Estándar',priority:'normal',note:'Rosa G.',timer:'32min',assigned:'RG'},
+  ],
+  'inspeccion':[
+    {room:'210',type:'Estándar',priority:'normal',note:'Pendiente sup.',assigned:''},
+    {room:'101',type:'Estándar',priority:'normal',note:'Pendiente sup.',assigned:''},
+  ],
+  'lista':[
+    {room:'202',type:'Estándar',priority:'normal',note:'Completada 09:45',assigned:'LP'},
+    {room:'115',type:'Estándar',priority:'normal',note:'Completada 10:12',assigned:'CM'},
+    {room:'307',type:'Suite',priority:'normal',note:'Completada 10:30',assigned:'RG'},
+  ]
+};
+
+const staffData = [
+  {name:'Ana López',role:'Manager',email:'ana@hotel.co',phone:'+57 300 001',avatar:'AL',status:'online',dept:'Administración'},
+  {name:'Laura Pérez',role:'Housekeeping',email:'laura@hotel.co',phone:'+57 300 002',avatar:'LP',status:'busy',dept:'Pisos'},
+  {name:'Carlos Mora',role:'Recepcionista',email:'carlos@hotel.co',phone:'+57 300 003',avatar:'CM',status:'online',dept:'Recepción'},
+  {name:'Rosa García',role:'Housekeeping',email:'rosa@hotel.co',phone:'+57 300 004',avatar:'RG',status:'busy',dept:'Pisos'},
+  {name:'Pedro Soto',role:'Mantenimiento',email:'pedro@hotel.co',phone:'+57 300 005',avatar:'PS',status:'offline',dept:'Técnico'},
+  {name:'Valeria Ríos',role:'Recepcionista',email:'valeria@hotel.co',phone:'+57 300 006',avatar:'VR',status:'online',dept:'Recepción'},
+];
+
+const guestsData = [
+  {name:'María García',email:'maria@email.com',phone:'+57 310 555 0001',country:'Colombia',reservas:3,lastVisit:'2026-05-25',type:'vip'},
+  {name:'Carlos Medina',email:'carlos@email.com',phone:'+57 315 555 0002',country:'Colombia',reservas:1,lastVisit:'2026-05-25',type:'normal'},
+  {name:'Ana Ramírez',email:'ana@email.com',phone:'+57 300 555 0003',country:'Colombia',reservas:7,lastVisit:'2026-05-25',type:'vip'},
+  {name:'Roberto Torres',email:'roberto@email.com',phone:'+57 314 555 0004',country:'Venezuela',reservas:2,lastVisit:'2026-05-24',type:'normal'},
+  {name:'Isabel Moreno',email:'isabel@email.com',phone:'+57 318 555 0007',country:'Colombia',reservas:4,lastVisit:'2026-05-26',type:'frequent'},
+  {name:'Diego Vargas',email:'diego@email.com',phone:'+57 312 555 0008',country:'Ecuador',reservas:1,lastVisit:'2026-05-27',type:'normal'},
+];
+
+const activityData = [
+  {dot:'dot-green',text:'Check-in confirmado · María García · Hab. 201',time:'Hace 12 min'},
+  {dot:'dot-blue',text:'Nueva reserva · Carlos Medina · Suite 302',time:'Hace 34 min · Booking.com'},
+  {dot:'dot-amber',text:'Housekeeping · Hab. 108 lista para inspección',time:'Hace 1h'},
+  {dot:'dot-red',text:'Cancelación · Miguel Sánchez · Hab. 115',time:'Hace 2h'},
+  {dot:'dot-green',text:'Check-out · Lucía Fernández · Hab. 210',time:'Hace 2h 30min'},
+  {dot:'dot-blue',text:'Pago procesado · Ana Ramírez · $2,700',time:'Hace 3h'},
+];
+
+// ====== NAVIGATION ======
+let currentPage = 'dashboard';
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el) el.classList.add('active');
+  else {
+    document.querySelectorAll('.nav-item').forEach(n=>{
+      if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+page+"'"))n.classList.add('active');
+    });
+  }
+  const titles = {
+    dashboard:'Dashboard',reservas:'Reservas',calendario:'Calendario',
+    habitaciones:'Habitaciones',huespedes:'Huéspedes',housekeeping:'Housekeeping',
+    staff:'Staff',analytics:'Analytics',tarifas:'Tarifas',canales:'Canales',configuracion:'Configuración'
+  };
+  document.getElementById('topbar-title').textContent = titles[page]||page;
+  currentPage = page;
+  closeDetailPanel();
+  if(page==='calendario') buildCalendar();
+  if(page==='habitaciones') buildRooms();
+  if(page==='analytics') buildAnalytics();
+  if(page==='staff') buildStaff();
+  if(page==='huespedes') buildGuests();
+}
+
+// ====== MODAL ======
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});
+});
+function openSwitcher(){openModal('modal-switcher');}
+
+// ====== DETAIL PANEL ======
+function openDetailPanel(resId){
+  const r = reservations.find(x=>x.id===resId);
+  if(!r) return;
+  const statusMap = {confirmed:'badge-green',pending:'badge-amber',checkin:'badge-blue',checkout:'badge-purple',cancelled:'badge-red'};
+  const statusLabel = {confirmed:'Confirmada',pending:'Pendiente',checkin:'Check-in activo',checkout:'Check-out',cancelled:'Cancelada'};
+  document.getElementById('dp-title').textContent = 'Reserva '+r.folio;
+  document.getElementById('dp-folio').textContent = r.guest+' · '+r.type;
+  document.getElementById('dp-body').innerHTML = `
+    <div class="dp-field"><div class="dp-field-label">Estado</div><span class="badge ${statusMap[r.status]}">${statusLabel[r.status]}</span></div>
+    <div class="dp-divider"></div>
+    <div class="grid-2" style="gap:12px">
+      <div class="dp-field"><div class="dp-field-label">Habitación</div><div class="dp-field-value">${r.room} · ${r.type}</div></div>
+      <div class="dp-field"><div class="dp-field-label">Noches</div><div class="dp-field-value">${r.nights} noches</div></div>
+      <div class="dp-field"><div class="dp-field-label">Check-in</div><div class="dp-field-value font-mono" style="font-size:12px">${r.checkin}</div></div>
+      <div class="dp-field"><div class="dp-field-label">Check-out</div><div class="dp-field-value font-mono" style="font-size:12px">${r.checkout}</div></div>
+      <div class="dp-field"><div class="dp-field-label">Huéspedes</div><div class="dp-field-value">${r.adults} adultos${r.children?' · '+r.children+' niños':''}</div></div>
+      <div class="dp-field"><div class="dp-field-label">Total</div><div class="dp-field-value" style="color:var(--green);font-weight:500">${r.total}</div></div>
+    </div>
+    <div class="dp-divider"></div>
+    <div class="dp-field"><div class="dp-field-label">Canal</div><div class="dp-field-value">${r.channel}</div></div>
+    <div class="dp-field"><div class="dp-field-label">Email</div><div class="dp-field-value">${r.email}</div></div>
+    <div class="dp-field"><div class="dp-field-label">Teléfono</div><div class="dp-field-value">${r.phone}</div></div>
+    ${r.notes?`<div class="dp-field"><div class="dp-field-label">Notas</div><div class="dp-field-value text-sm" style="color:var(--amber)">${r.notes}</div></div>`:''}
+    <div class="dp-divider"></div>
+    <div class="dp-actions">
+      ${r.status==='confirmed'?`<button class="btn btn-primary" onclick="doCheckin('${r.guest}','${r.room}')"><i class="ti ti-door-enter"></i> Hacer check-in</button>`:''}
+      ${r.status==='checkin'?`<button class="btn btn-primary" onclick="doCheckout('${r.guest}','${r.room}')"><i class="ti ti-door-exit"></i> Hacer check-out</button>`:''}
+      <button class="btn btn-ghost"><i class="ti ti-edit"></i> Editar reserva</button>
+      <button class="btn btn-ghost" style="color:var(--red)" onclick="closeDetailPanel();showToast('Reserva cancelada','ti-x','toast-amber')"><i class="ti ti-trash"></i> Cancelar reserva</button>
+    </div>
+  `;
+  document.getElementById('detail-panel').classList.add('open');
+}
+function closeDetailPanel(){document.getElementById('detail-panel').classList.remove('open');}
+
+// ====== TOAST ======
+function showToast(msg, icon, cls) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${cls}`;
+  t.innerHTML = `<i class="ti ${icon}"></i>${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.animation='none';t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},3000);
+}
+
+// ====== RESERVAS TABLE ======
+function renderReservations(list){
+  const statusMap = {confirmed:'badge-green',pending:'badge-amber',checkin:'badge-blue',checkout:'badge-purple',cancelled:'badge-red'};
+  const statusLabel = {confirmed:'Confirmada',pending:'Pendiente',checkin:'Check-in activo',checkout:'Check-out',cancelled:'Cancelada'};
+  const channelMap = {
+    'Booking.com':'badge-blue','Airbnb':'badge-purple','Directo':'badge-green'
+  };
+  document.getElementById('res-tbody').innerHTML = list.map(r=>`
+    <tr onclick="openDetailPanel('${r.id}')" style="${r.status==='cancelled'?'opacity:.5':''}">
+      <td class="font-mono" style="font-size:12px">${r.folio}</td>
+      <td><div class="td-primary">${r.guest}</div><div class="text-xs text-muted">${r.adults} adulto${r.adults>1?'s':''}${r.children?' · '+r.children+' niño':''}</div></td>
+      <td><span class="td-primary">${r.room}</span> <span class="tag">${r.type}</span></td>
+      <td class="font-mono" style="font-size:12px">${r.checkin}</td>
+      <td class="font-mono" style="font-size:12px">${r.checkout}</td>
+      <td style="text-align:center">${r.nights}</td>
+      <td><span class="badge ${channelMap[r.channel]||'badge-gray'}">${r.channel}</span></td>
+      <td style="color:var(--green);font-weight:500">${r.total}</td>
+      <td><span class="badge ${statusMap[r.status]}">${statusLabel[r.status]}</span></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDetailPanel('${r.id}')">Ver</button></td>
+    </tr>
+  `).join('');
+}
+
+function filterRes(type, el){
+  document.querySelectorAll('#page-reservas .tab-btn').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const map = {todas:reservations,hoy:reservations.filter(r=>r.checkin==='2026-05-25'),checkin:reservations.filter(r=>r.status==='checkin'||r.status==='confirmed'),checkout:reservations.filter(r=>r.status==='checkout'),pendientes:reservations.filter(r=>r.status==='pending')};
+  renderReservations(map[type]||reservations);
+}
+
+function filterResSearch(val){
+  const v=val.toLowerCase();
+  renderReservations(reservations.filter(r=>r.guest.toLowerCase().includes(v)||r.room.includes(v)||r.folio.toLowerCase().includes(v)));
+}
+
+function handleSearch(val){
+  if(!val) return;
+  const v=val.toLowerCase();
+  const found=reservations.filter(r=>r.guest.toLowerCase().includes(v));
+  if(found.length){navigate('reservas',null);setTimeout(()=>filterResSearch(val),50);}
+}
+
+// ====== CHECKIN/CHECKOUT ======
+function doCheckin(guest, room){
+  closeDetailPanel();
+  showToast(`Check-in realizado · ${guest} · Hab. ${room}`, 'ti-door-enter', 'toast-green');
+  document.getElementById('badge-reservas').textContent = Math.max(0,(parseInt(document.getElementById('badge-reservas').textContent)||1)-1);
+}
+function doCheckout(guest, room){
+  closeDetailPanel();
+  showToast(`Check-out completado · ${guest} · Hab. ${room}`, 'ti-door-exit', 'toast-green');
+  const n=parseInt(document.getElementById('badge-hk').textContent)+1;
+  document.getElementById('badge-hk').textContent=n;
+}
+
+function createReservation(){
+  closeModal('modal-nueva-reserva');
+  showToast('Reserva creada y confirmada por email','ti-check','toast-green');
+}
+
+// ====== CALENDAR ======
+const calDays = ['24','25','26','27','28','29','30','31','1','2','3','4','5','6'];
+const calDayLabels = ['24 Dom','25 Lun','26 Mar','27 Mié','28 Jue','29 Vie','30 Sáb','31 Dom','1 Jun','2 Jun','3 Jun','4 Jun','5 Jun','6 Jun'];
+
+const calRooms = [
+  {room:'101',type:'Std',reservations:[{start:3,span:3,label:'García, J · 3N',cls:'res-indigo'},{start:7,span:3,label:'Vargas · 3N',cls:'res-teal'}]},
+  {room:'102',type:'Std',reservations:[{start:0,span:2,label:'Torres · 2N',cls:'res-indigo'},{start:3,span:4,label:'Méndez · 4N',cls:'res-teal'}]},
+  {room:'105',type:'Std',reservations:[{start:1,span:2,label:'Medina · 2N',cls:'res-indigo'}]},
+  {room:'108',type:'Std',reservations:[{start:0,span:2,label:'Roberto T. · 2N',cls:'res-teal'}]},
+  {room:'201',type:'Suite',reservations:[{start:0,span:1,label:'Mant.',cls:'res-block-maint'},{start:1,span:6,label:'Ramírez, A · 6N ★',cls:'res-violet'}]},
+  {room:'202',type:'Std',reservations:[]},
+  {room:'302',type:'Ste Prem',reservations:[{start:1,span:6,label:'Ana R. · 6N · VIP',cls:'res-rose'}]},
+  {room:'305',type:'Suite',reservations:[{start:2,span:3,label:'Moreno · 3N',cls:'res-indigo'}]},
+];
+
+function buildCalendar(){
+  const inner = document.getElementById('cal-inner');
+  let html = '<div class="cal-dates"><div class="cal-room-col">Hab.</div>';
+  calDayLabels.forEach((d,i)=>html+=`<div class="cal-day-hdr${i===1?' today':''}">${d}</div>`);
+  html += '</div>';
+  calRooms.forEach(row=>{
+    html += `<div class="cal-row">
+      <div class="cal-room-label"><strong>${row.room}</strong><span class="tag" style="font-size:9px">${row.type}</span></div>
+      <div class="cal-cells" style="display:grid;grid-template-columns:repeat(${calDays.length},1fr);height:100%;position:relative;flex:1">`;
+    calDays.forEach((d,i)=>{
+      const hasRes=row.reservations.some(r=>i>=r.start&&i<r.start+r.span);
+      html+=`<div class="cal-cell${!hasRes?' avail':''}"></div>`;
+    });
+    row.reservations.forEach(res=>{
+      const pct=(res.start/calDays.length*100).toFixed(1);
+      const w=((res.span/calDays.length)*100-0.5).toFixed(1);
+      html+=`<div class="res-block ${res.cls}" style="left:${pct}%;width:${w}%" title="${res.label}" onclick="showToast('${res.label}','ti-calendar-event','toast-green')">${res.label}</div>`;
+    });
+    html += '</div></div>';
+  });
+  inner.innerHTML = html;
+}
+
+function switchCalView(view, el){
+  document.querySelectorAll('#page-calendario .tab-btn').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('cal-timeline').style.display = view==='timeline'?'block':'none';
+  document.getElementById('cal-mapa').style.display = view==='mapa'?'block':'none';
+  if(view==='mapa') buildMapFloors();
+}
+
+// ====== ROOMS ======
+const tileClasses = {available:'tile-available',occupied:'tile-occupied',cleaning:'tile-cleaning',checkin:'tile-checkin',blocked:'tile-blocked',maintenance:'tile-maint'};
+const tileIcons = {available:'✓',occupied:'●',cleaning:'◌',checkin:'→',blocked:'✕',maintenance:'⚙'};
+
+function renderRoomTiles(list, containerId){
+  const c = document.getElementById(containerId);
+  if(!c) return;
+  c.innerHTML = list.map(r=>`
+    <div class="room-tile ${tileClasses[r.status]||'tile-blocked'}" onclick="showToast('Hab. ${r.num} · ${r.type} · ${r.status}','ti-bed','toast-green')" title="${r.num} · ${r.type}">
+      <div class="room-num">${r.num}</div>
+      <div class="room-type">${r.type}</div>
+    </div>
+  `).join('');
+}
+
+function buildRooms(){
+  const f1 = rooms.filter(r=>r.floor===1);
+  const f2 = rooms.filter(r=>r.floor===2);
+  const f3 = rooms.filter(r=>r.floor===3);
+  ['hab-floor1','floor1-map'].forEach(id=>renderRoomTiles(f1,id));
+  ['hab-floor2','floor2-map'].forEach(id=>renderRoomTiles(f2,id));
+  ['hab-floor3','floor3-map'].forEach(id=>renderRoomTiles(f3,id));
+
+  const statusLabel={available:'Disponible',occupied:'Ocupada',cleaning:'Limpieza',checkin:'Check-in hoy',blocked:'Bloqueada',maintenance:'Mantenimiento'};
+  const lastAction={available:'Lista para huéspedes',occupied:'Check-in hace 2h',cleaning:'En limpieza 18min',checkin:'Llegada hoy 15:00',blocked:'Bloqueada por admin',maintenance:'Mantenimiento programado'};
+  document.getElementById('rooms-tbody').innerHTML = rooms.map(r=>`
+    <tr>
+      <td class="td-primary">${r.num}</td>
+      <td>${r.type}</td>
+      <td>${r.floor}° piso</td>
+      <td>${r.capacity} personas</td>
+      <td style="color:var(--green)">${r.rate}</td>
+      <td><span class="badge ${r.status==='available'?'badge-green':r.status==='occupied'?'badge-red':r.status==='cleaning'?'badge-amber':r.status==='checkin'?'badge-blue':r.status==='maintenance'?'badge-purple':'badge-gray'}">${statusLabel[r.status]}</span></td>
+      <td class="text-xs text-muted">${lastAction[r.status]}</td>
+      <td><button class="btn btn-ghost btn-sm">Gestionar</button></td>
+    </tr>
+  `).join('');
+}
+
+function buildMapFloors(){
+  const f1=rooms.filter(r=>r.floor===1);
+  const f2=rooms.filter(r=>r.floor===2);
+  const f3=rooms.filter(r=>r.floor===3);
+  renderRoomTiles(f1,'floor1-map');
+  renderRoomTiles(f2,'floor2-map');
+  renderRoomTiles(f3,'floor3-map');
+}
+
+function switchRoomsView(view, el){
+  document.querySelectorAll('#page-habitaciones .tab-btn').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('rooms-mapa').style.display = view==='mapa'?'block':'none';
+  document.getElementById('rooms-lista').style.display = view==='lista'?'block':'none';
+}
+
+// ====== HOUSEKEEPING ======
+const hkCols = [
+  {id:'por-limpiar',label:'Por limpiar',color:'var(--amber)'},
+  {id:'en-limpieza',label:'En limpieza',color:'var(--blue)'},
+  {id:'inspeccion',label:'Inspección',color:'var(--purple)'},
+  {id:'lista',label:'Lista ✓',color:'var(--green)'},
+];
+
+function buildHousekeeping(){
+  const k = document.getElementById('hk-kanban');
+  k.innerHTML = hkCols.map(col=>{
+    const tasks = hkTasks[col.id]||[];
+    return `<div class="kanban-col">
+      <div class="kanban-col-hdr">
+        <span style="color:${col.color}">${col.label}</span>
+        <span style="color:var(--text3)">${tasks.length}</span>
+      </div>
+      ${tasks.map(t=>`
+        <div class="kanban-card" onclick="showToast('Hab. ${t.room} · ${t.type}','ti-wash','toast-amber')">
+          <div class="kanban-card-room">Hab. ${t.room}</div>
+          <div class="kanban-card-meta">${t.type} · ${t.note}</div>
+          <div class="kanban-card-footer">
+            ${t.assigned?`<div class="avatar" style="width:22px;height:22px;font-size:9px">${t.assigned}</div>`:'<span></span>'}
+            ${t.timer?`<span class="timer">⏱ ${t.timer}</span>`:''}
+            ${col.id==='por-limpiar'?`<button class="btn btn-ghost btn-sm" style="font-size:11px;padding:3px 7px" onclick="event.stopPropagation();assignTask(this,'${t.room}')">Asignar</button>`:''}
+            ${col.id==='inspeccion'?`<button class="btn btn-primary btn-sm" style="font-size:11px;padding:3px 7px" onclick="event.stopPropagation();approveRoom('${t.room}')">Aprobar</button>`:''}
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+  }).join('');
+}
+
+function assignTask(btn, room){
+  btn.textContent = '✓ Asignada';
+  btn.disabled = true;
+  showToast(`Hab. ${room} asignada a Laura P.`,'ti-user-check','toast-green');
+}
+function approveRoom(room){
+  showToast(`Hab. ${room} aprobada · Disponible para check-in`,'ti-check','toast-green');
+  const n=Math.max(0,parseInt(document.getElementById('badge-hk').textContent)-1);
+  document.getElementById('badge-hk').textContent=n;
+}
+
+// ====== STAFF ======
+function buildStaff(){
+  const roleColor = {Manager:'badge-purple',Recepcionista:'badge-blue',Housekeeping:'badge-amber',Mantenimiento:'badge-gray'};
+  const statusDot = {online:'dot-green',busy:'dot-amber',offline:'dot-gray'};
+  document.getElementById('staff-grid').innerHTML = staffData.map(s=>`
+    <div class="card" style="cursor:pointer" onclick="showToast('${s.name} · ${s.role} · ${s.email}','ti-user','toast-green')">
+      <div class="flex-center gap-12 mb-12">
+        <div class="avatar" style="width:40px;height:40px;font-size:14px">${s.avatar}</div>
+        <div>
+          <div class="td-primary">${s.name}</div>
+          <div class="text-xs text-muted">${s.dept}</div>
+        </div>
+        <span class="dot ${statusDot[s.status]}" style="margin-left:auto;width:9px;height:9px" title="${s.status}"></span>
+      </div>
+      <span class="badge ${roleColor[s.role]||'badge-gray'} mb-8">${s.role}</span>
+      <div class="text-xs text-muted mt-4">${s.email}</div>
+      <div class="text-xs text-muted">${s.phone}</div>
+      <div class="divider"></div>
+      <div class="flex-center gap-8">
+        <button class="btn btn-ghost btn-sm" style="flex:1">Editar</button>
+        <button class="btn btn-ghost btn-sm" style="flex:1">Horario</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ====== GUESTS ======
+function buildGuests(){
+  const typeMap = {vip:'badge-amber',frequent:'badge-blue',normal:'badge-gray'};
+  document.getElementById('guests-tbody').innerHTML = guestsData.map(g=>`
+    <tr onclick="showToast('${g.name} · ${g.reservas} reserva${g.reservas>1?'s':''}','ti-user','toast-green')">
+      <td><div class="td-primary">${g.name}</div></td>
+      <td class="text-sm">${g.email}</td>
+      <td class="text-sm">${g.phone}</td>
+      <td class="text-sm">${g.country}</td>
+      <td style="text-align:center">${g.reservas}</td>
+      <td class="font-mono" style="font-size:12px">${g.lastVisit}</td>
+      <td><span class="badge ${typeMap[g.type]}">${g.type.charAt(0).toUpperCase()+g.type.slice(1)}</span></td>
+    </tr>
+  `).join('');
+}
+
+// ====== ANALYTICS ======
+function buildAnalytics(){
+  const weeks = [8200,9400,7800,10200,11500,10800,12400];
+  const weekLabels = ['S1','S2','S3','S4','S5','S6','S7'];
+  const maxW = Math.max(...weeks);
+  document.getElementById('revenue-chart').innerHTML = weeks.map((v,i)=>`
+    <div class="bar-wrap">
+      <div class="bar-val">$${(v/1000).toFixed(1)}k</div>
+      <div class="bar" style="height:${(v/maxW*100)}%;${i===6?'background:var(--green);opacity:1':''}" title="$${v.toLocaleString()}"></div>
+      <div class="bar-label">${weekLabels[i]}</div>
+    </div>
+  `).join('');
+
+  const channels = [
+    {name:'Booking.com',pct:43,cls:'badge-blue',color:'#3b82f6'},
+    {name:'Directo',pct:29,cls:'badge-green',color:'#10b981'},
+    {name:'Airbnb',pct:18,cls:'badge-purple',color:'#a855f7'},
+    {name:'Otros',pct:10,cls:'badge-gray',color:'#555a6e'},
+  ];
+  document.getElementById('channel-chart').innerHTML = channels.map(c=>`
+    <div>
+      <div class="flex-center gap-8 mb-4">
+        <span class="text-sm">${c.name}</span>
+        <span class="text-sm" style="margin-left:auto;color:${c.color};font-weight:500">${c.pct}%</span>
+      </div>
+      <div class="progress-bar"><div style="width:${c.pct}%;height:100%;background:${c.color};border-radius:3px;transition:width .4s ease"></div></div>
+    </div>
+  `).join('');
+
+  const occData = [72,85,88,91,87,76,94,89,82,87,91,88,90,86,78,83,91,87,89,85,88,92,87,90,87];
+  const occContainer = document.getElementById('occ-heatmap');
+  occContainer.innerHTML = occData.map((v,i)=>{
+    const color = v>=90?'#10b981':v>=80?'#6366f1':v>=70?'#f59e0b':'#ef4444';
+    return `<div style="flex:1;min-width:18px;max-width:28px;display:flex;flex-direction:column;align-items:center;gap:3px">
+      <span style="font-size:9px;color:var(--text3)">${v}%</span>
+      <div style="width:100%;height:${v*0.8}px;background:${color};border-radius:3px 3px 0 0;opacity:.8;cursor:pointer;transition:opacity .15s" title="Día ${i+1}: ${v}%" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.8"></div>
+      <span style="font-size:9px;color:var(--text3)">${i+1}</span>
+    </div>`;
+  }).join('');
+}
+
+// ====== ACTIVITY FEED ======
+function buildActivityFeed(){
+  const dotColors = {'dot-green':'var(--green)','dot-blue':'var(--blue)','dot-amber':'var(--amber)','dot-red':'var(--red)'};
+  document.getElementById('activity-feed').innerHTML = activityData.map(a=>`
+    <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+      <span class="activity-dot ${a.dot}" style="background:${dotColors[a.dot]||'var(--text3)'}"></span>
+      <div>
+        <div class="text-sm" style="color:var(--text)">${a.text}</div>
+        <div class="text-xs text-muted mt-4">${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ====== HOTEL SWITCHER ======
+function switchHotel(name, abbr, city, color){
+  document.querySelector('.hotel-name').textContent = name;
+  document.querySelector('.hotel-sub').textContent = city+' · 42 hab.';
+  document.querySelector('.hotel-logo').textContent = abbr;
+  document.querySelector('.hotel-logo').style.background = color;
+  closeModal('modal-switcher');
+  showToast(`Cambiado a ${name}`,'ti-building','toast-green');
+}
+
+// ====== LIVE UPDATES SIMULATION ======
+const liveEvents = [
+  ()=>showToast('Nueva reserva recibida · Booking.com · Hab. 207','ti-calendar-event','toast-green'),
+  ()=>showToast('Hab. 308 lista para inspección','ti-wash','toast-amber'),
+  ()=>showToast('Check-out completado · Roberto Torres · Hab. 108','ti-door-exit','toast-green'),
+  ()=>showToast('Pago procesado · $320 · Hab. 301','ti-credit-card','toast-green'),
+];
+let liveIdx=0;
+setInterval(()=>{
+  if(Math.random()>.7){
+    liveEvents[liveIdx%liveEvents.length]();
+    liveIdx++;
+  }
+},12000);
+
+// ====== KEYBOARD SHORTCUT ======
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key==='k'){
+    e.preventDefault();
+    document.getElementById('global-search').focus();
+  }
+  if(e.key==='Escape'){
+    closeDetailPanel();
+    document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'));
+  }
+});
+
+// ====== INIT ======
+buildActivityFeed();
+renderReservations(reservations);
+buildHousekeeping();
+</script>
+</body>
+</html>
